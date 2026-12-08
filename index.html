@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Praktik Koding dan Kecerdasan Artifisial - Kelas V Semester Ganjil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 35%, #f0fdf4 100%);
+      min-height: 100vh;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .card-shadow {
+      box-shadow: 0 8px 0 rgba(14, 116, 144, 0.14), 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
+    .btn-bouncy {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-bouncy:hover {
+      transform: translateY(-2px);
+    }
+    .btn-bouncy:active {
+      transform: translateY(2px);
+    }
+    @keyframes floatRobot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .robot-float {
+      animation: floatRobot 2s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e0f2fe; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 99px; }
+  </style>
+</head>
+<body class="text-slate-800 pb-12 selection:bg-amber-200">
+
+  <!-- Header & Identitas Murid -->
+  <header class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 text-white shadow-lg border-b-4 border-sky-700">
+    <div class="max-w-5xl mx-auto px-4 py-5">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3 text-center md:text-left">
+          <div class="w-14 h-14 rounded-2xl bg-amber-300 text-slate-900 flex items-center justify-center text-3xl shadow-md border-2 border-white shrink-0 robot-float">
+            🤖
+          </div>
+          <div>
+            <span class="inline-block bg-amber-300 text-slate-900 text-xs font-extrabold px-3 py-0.5 rounded-full uppercase tracking-wider mb-1">
+              Kelas V – Semester Ganjil
+            </span>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold leading-tight drop-shadow-sm">
+              Media Praktik Koding dan Kecerdasan Artifisial
+            </h1>
+          </div>
+        </div>
+
+        <!-- Papan Skor Bintang & Kontrol Suara -->
+        <div class="flex items-center gap-3 bg-white/15 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-white/30">
+          <div class="text-center">
+            <div class="text-xs font-bold uppercase text-sky-100">Bintangku</div>
+            <div class="flex items-center gap-1 text-xl font-extrabold text-amber-300">
+              <span>⭐</span>
+              <span id="totalStars">0</span>
+              <span class="text-sm text-white/80">/ 5</span>
+            </div>
+          </div>
+          <div class="h-8 w-px bg-white/30"></div>
+          <button id="soundToggle" type="button" onclick="toggleSound()" title="Suara Efek"
+            class="btn-bouncy bg-white text-sky-700 px-3 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 shadow">
+            <span id="soundIcon">🔊</span>
+            <span class="hidden sm:inline" id="soundLabel">Suara Aktif</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Identitas Murid -->
+      <div class="mt-4 bg-white text-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-inner border-2 border-sky-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="studentName" class="block text-xs font-extrabold text-sky-700 uppercase mb-1">👤 Nama Murid</label>
+          <input id="studentName" type="text" placeholder="Ketik namamu di sini..."
+            oninput="updateSummaryPreview()"
+            class="w-full px-3 py-2 rounded-xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold text-sm bg-sky-50/50" />
+        </div>
+        <div>
+          <label for="studentClass" class="block text-xs font-extrabold text-emerald-700 uppercase mb-1">🏫 Kelas</label>
+          <select id="studentClass" onchange="updateSummaryPreview(); playTone('click');"
+            class="w-full px-3 py-2 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none font-bold text-sm bg-emerald-50/50 cursor-pointer">
+            <option value="">-- Pilih Kelas --</option>
+            <option value="5A">5A</option>
+            <option value="5B">5B</option>
+            <option value="5C">5C</option>
+            <option value="5D">5D</option>
+            <option value="5E">5E</option>
+          </select>
+        </div>
+        <div>
+          <label for="studentDate" class="block text-xs font-extrabold text-orange-600 uppercase mb-1">📅 Hari / Tanggal</label>
+          <input id="studentDate" type="text" placeholder="Hari, Tanggal..."
+            oninput="updateSummaryPreview()"
+            class="w-full px-3 py-2 rounded-xl border-2 border-orange-200 focus:border-orange-500 focus:outline-none font-bold text-sm bg-orange-50/50" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigasi 6 Tab -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <button type="button" onclick="switchTab(1)" id="tabBtn1"
+        class="tab-btn btn-bouncy shrink-0 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 bg-orange-500 text-white shadow">
+        <span>1️⃣</span> Urutan Kegiatan <span id="badge1" class="hidden">⭐</span>
+      </button>
+      <button type="button" onclick="switchTab(2)" id="tabBtn2"
+        class="tab-btn btn-bouncy shrink-0 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-emerald-100">
+        <span>2️⃣</span> Instruksi Robot <span id="badge2" class="hidden">⭐</span>
+      </button>
+      <button type="button" onclick="switchTab(3)" id="tabBtn3"
+        class="tab-btn btn-bouncy shrink-0 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-purple-100">
+        <span>3️⃣</span> Kelompok Benda <span id="badge3" class="hidden">⭐</span>
+      </button>
+      <button type="button" onclick="switchTab(4)" id="tabBtn4"
+        class="tab-btn btn-bouncy shrink-0 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-sky-100">
+        <span>4️⃣</span> Hardware & Software <span id="badge4" class="hidden">⭐</span>
+      </button>
+      <button type="button" onclick="switchTab(5)" id="tabBtn5"
+        class="tab-btn btn-bouncy shrink-0 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-lime-100">
+        <span>5️⃣</span> Lanjutkan Pola <span id="badge5" class="hidden">⭐</span>
+      </button>
+      <button type="button" onclick="switchTab(6)" id="tabBtn6"
+        class="tab-btn btn-bouncy shrink-0 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-pink-100">
+        <span>🌟</span> Refleksi & Laporan
+      </button>
+    </div>
+  </nav>
+
+  <!-- Konten Utama -->
+  <main class="max-w-5xl mx-auto px-4 mt-6">
+
+    <!-- ==================== KEGIATAN 1 ==================== -->
+    <section id="panel1" class="panel bg-white rounded-3xl border-4 border-orange-300 card-shadow overflow-hidden">
+      <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>🌅</span> Kegiatan 1. Menyusun Urutan Kegiatan
+        </h2>
+        <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">Konsep: Algoritma (Sequencing)</span>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3.5 mb-5 text-sm sm:text-base">
+          <p class="font-bold text-orange-900">📌 Petunjuk:</p>
+          <p class="text-slate-700">Amati gambar kegiatan berikut, lalu urutkan dengan memberi nomor <strong>1–5</strong>! Pilih nomor urutan pada dropdown tiap kartu atau gunakan tombol geser posisi.</p>
+        </div>
+
+        <!-- 5 Kartu Kegiatan -->
+        <div id="k1Cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6"></div>
+
+        <!-- Pertanyaan Refleksi Kegiatan 1 -->
+        <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4 mb-5">
+          <label for="k1Reflection" class="block font-extrabold text-pink-800 mb-2 flex items-center gap-1.5">
+            <span>⭐</span> Pertanyaan: Mengapa kegiatan harus dilakukan secara berurutan?
+          </label>
+          <div class="flex flex-wrap gap-2 mb-2.5">
+            <button type="button" onclick="fillK1Answer('Agar kegiatan berjalan teratur, tidak kacau, dan tujuan tercapai dengan benar.')"
+              class="text-xs bg-white hover:bg-pink-100 text-pink-800 font-bold px-3 py-1.5 rounded-xl border border-pink-300 transition">
+              💡 Ide 1: Agar teratur & tidak kacau
+            </button>
+            <button type="button" onclick="fillK1Answer('Karena langkah sebelumnya menjadi syarat untuk melakukan langkah berikutnya (misalnya mandi dulu sebelum memakai seragam).')"
+              class="text-xs bg-white hover:bg-pink-100 text-pink-800 font-bold px-3 py-1.5 rounded-xl border border-pink-300 transition">
+              💡 Ide 2: Langkah awal jadi syarat berikutnya
+            </button>
+          </div>
+          <textarea id="k1Reflection" rows="2" oninput="updateSummaryPreview()"
+            placeholder="Tulis jawabanmu di sini atau klik salah satu ide jawaban di atas..."
+            class="w-full p-3 rounded-xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none text-sm font-semibold bg-white"></textarea>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="checkK1()" class="btn-bouncy bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-3 rounded-2xl shadow-md flex items-center gap-2">
+            <span>✅</span> Periksa Urutan
+          </button>
+          <button type="button" onclick="resetK1()" class="btn-bouncy bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-4 py-3 rounded-2xl border-2 border-amber-300 flex items-center gap-2">
+            <span>🔄</span> Reset
+          </button>
+          <button type="button" onclick="switchTab(2)" class="btn-bouncy ml-auto bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold px-4 py-3 rounded-2xl flex items-center gap-1.5">
+            Lanjut Kegiatan 2 <span>➡️</span>
+          </button>
+        </div>
+
+        <div id="fb1" class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== KEGIATAN 2 ==================== -->
+    <section id="panel2" class="panel hidden bg-white rounded-3xl border-4 border-emerald-400 card-shadow overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>🤖</span> Kegiatan 2. Memberi Instruksi kepada Robot
+        </h2>
+        <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">Konsep: Algoritma Grid</span>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 mb-5 text-sm sm:text-base">
+          <p class="font-bold text-emerald-900">📌 Petunjuk:</p>
+          <p class="text-slate-700">Susun jalur yang harus dilalui robot dari petak <strong>Mulai (Baris 1, Kolom 1)</strong> menuju <strong>Sekolah (Baris 4, Kolom 3)</strong>! Klik tombol arah untuk menambah langkah ke daftar Perintah Gerak, lalu klik <strong>Jalankan Robot</strong>.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Papan Grid 4x4 -->
+          <div class="lg:col-span-6 flex flex-col items-center bg-sky-50 p-4 rounded-3xl border-2 border-sky-200">
+            <div class="text-xs font-extrabold text-sky-700 uppercase tracking-wider mb-2">Papan Peta 4 Baris × 4 Kolom</div>
+            <div id="robotGrid" class="grid grid-cols-4 gap-2 bg-sky-200 p-2.5 rounded-2xl shadow-inner"></div>
+            <div class="mt-3 flex flex-wrap justify-center items-center gap-4 text-xs font-bold text-slate-600">
+              <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-blue-500 inline-block"></span> Mulai</span>
+              <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-emerald-400 inline-block"></span> Jalur Robot</span>
+              <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-amber-300 inline-block"></span> Sekolah</span>
+            </div>
+          </div>
+
+          <!-- Panel Kontrol & Daftar Perintah Gerak -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+              <div class="text-sm font-extrabold text-slate-700 mb-3 text-center">🎮 Klik Tombol Arah untuk Menambah Perintah:</div>
+              <div class="grid grid-cols-3 gap-2 max-w-[240px] mx-auto">
+                <div></div>
+                <button type="button" onclick="addCmd('Atas')" class="btn-bouncy bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow flex flex-col items-center text-xs">
+                  <span class="text-lg">⬆️</span> Atas
+                </button>
+                <div></div>
+                <button type="button" onclick="addCmd('Kiri')" class="btn-bouncy bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow flex flex-col items-center text-xs">
+                  <span class="text-lg">⬅️</span> Kiri
+                </button>
+                <button type="button" onclick="addCmd('Bawah')" class="btn-bouncy bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow flex flex-col items-center text-xs">
+                  <span class="text-lg">⬇️</span> Bawah
+                </button>
+                <button type="button" onclick="addCmd('Kanan')" class="btn-bouncy bg-sky-500 hover:bg-sky-600 text-white font-extrabold py-2.5 rounded-xl shadow flex flex-col items-center text-xs">
+                  <span class="text-lg">➡️</span> Kanan
+                </button>
+              </div>
+            </div>
+
+            <!-- Daftar Perintah Gerak -->
+            <div class="bg-lime-50 border-2 border-lime-300 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-extrabold text-lime-900">📋 Perintah Gerak (<span id="cmdCount">0</span> langkah):</h3>
+                <button type="button" onclick="removeLastCmd()" class="text-xs bg-white hover:bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-lg border border-red-200">
+                  ⌫ Hapus Langkah Terakhir
+                </button>
+              </div>
+              <div id="cmdList" class="space-y-1.5 min-h-[165px]"></div>
+            </div>
+
+            <!-- Tombol Jalankan & Reset -->
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" id="runRobotBtn" onclick="runRobot()" class="btn-bouncy flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-3 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                <span>▶️</span> Jalankan Robot
+              </button>
+              <button type="button" onclick="resetK2()" class="btn-bouncy bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-4 py-3 rounded-2xl border-2 border-amber-300 flex items-center gap-1.5">
+                <span>🔄</span> Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fb2" class="mt-4"></div>
+
+        <div class="mt-4 flex justify-end">
+          <button type="button" onclick="switchTab(3)" class="btn-bouncy bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold px-4 py-2.5 rounded-2xl flex items-center gap-1.5">
+            Lanjut Kegiatan 3 <span>➡️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== KEGIATAN 3 ==================== -->
+    <section id="panel3" class="panel hidden bg-white rounded-3xl border-4 border-purple-400 card-shadow overflow-hidden">
+      <div class="bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>🧺</span> Kegiatan 3. Mengelompokkan Benda
+        </h2>
+        <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">Konsep: Klasifikasi Data (KA)</span>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3.5 mb-5 text-sm sm:text-base">
+          <p class="font-bold text-purple-900">📌 Petunjuk:</p>
+          <p class="text-slate-700">Kelompokkan 6 benda berikut sesuai jenisnya! Klik kartu benda lalu klik wadah tujuan (atau gunakan tombol kategori pada kartu) untuk memindahkannya.</p>
+        </div>
+
+        <!-- Area Benda -->
+        <div class="mb-5">
+          <div class="text-xs font-extrabold text-slate-500 uppercase mb-2">Kartu Benda yang Akan Dikelompokkan:</div>
+          <div id="k3Pool" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 min-h-[84px] p-3.5 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300"></div>
+        </div>
+
+        <!-- Dua Kotak Kategori -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div id="boxAlatTulis" onclick="clickBoxK3('Alat Tulis')"
+            class="cursor-pointer bg-sky-50 hover:bg-sky-100/70 transition rounded-3xl border-2 border-dashed border-sky-400 p-4 min-h-[210px]">
+            <div class="bg-sky-500 text-white font-extrabold text-center py-2 rounded-xl mb-3 shadow-sm">
+              ✏️ Alat Tulis
+            </div>
+            <div id="listAlatTulis" class="space-y-2"></div>
+          </div>
+
+          <div id="boxBuah" onclick="clickBoxK3('Buah-buahan')"
+            class="cursor-pointer bg-lime-50 hover:bg-lime-100/70 transition rounded-3xl border-2 border-dashed border-lime-500 p-4 min-h-[210px]">
+            <div class="bg-lime-600 text-white font-extrabold text-center py-2 rounded-xl mb-3 shadow-sm">
+              🍎 Buah-buahan
+            </div>
+            <div id="listBuah" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Pertanyaan Refleksi Kegiatan 3 -->
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-5">
+          <label for="k3Reflection" class="block font-extrabold text-amber-900 mb-2 flex items-center gap-1.5">
+            <span>⭐</span> Pertanyaan: Apa manfaat mengelompokkan benda?
+          </label>
+          <div class="flex flex-wrap gap-2 mb-2.5">
+            <button type="button" onclick="fillK3Answer('Membuat benda lebih rapi, mudah dicari saat dibutuhkan, dan membantu komputer mengenali jenis data.')"
+              class="text-xs bg-white hover:bg-amber-100 text-amber-900 font-bold px-3 py-1.5 rounded-xl border border-amber-300 transition">
+              💡 Ide 1: Lebih rapi & mudah dicari
+            </button>
+            <button type="button" onclick="fillK3Answer('Membantu kita membedakan benda berdasarkan ciri dan kegunaannya dengan cepat.')"
+              class="text-xs bg-white hover:bg-amber-100 text-amber-900 font-bold px-3 py-1.5 rounded-xl border border-amber-300 transition">
+              💡 Ide 2: Membedakan ciri & kegunaan
+            </button>
+          </div>
+          <textarea id="k3Reflection" rows="2" oninput="updateSummaryPreview()"
+            placeholder="Tulis manfaat mengelompokkan benda di sini..."
+            class="w-full p-3 rounded-xl border-2 border-amber-200 focus:border-amber-400 focus:outline-none text-sm font-semibold bg-white"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="checkK3()" class="btn-bouncy bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-3 rounded-2xl shadow-md flex items-center gap-2">
+            <span>✅</span> Periksa Pengelompokan
+          </button>
+          <button type="button" onclick="resetK3()" class="btn-bouncy bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-4 py-3 rounded-2xl border-2 border-amber-300 flex items-center gap-2">
+            <span>🔄</span> Reset
+          </button>
+          <button type="button" onclick="switchTab(4)" class="btn-bouncy ml-auto bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold px-4 py-3 rounded-2xl flex items-center gap-1.5">
+            Lanjut Kegiatan 4 <span>➡️</span>
+          </button>
+        </div>
+
+        <div id="fb3" class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== KEGIATAN 4 ==================== -->
+    <section id="panel4" class="panel hidden bg-white rounded-3xl border-4 border-sky-400 card-shadow overflow-hidden">
+      <div class="bg-gradient-to-r from-sky-500 to-blue-600 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>💻</span> Kegiatan 4. Mengenal Hardware dan Software
+        </h2>
+        <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">Konsep: Perangkat Komputer</span>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 mb-5 text-sm sm:text-base">
+          <p class="font-bold text-sky-900">📌 Petunjuk:</p>
+          <p class="text-slate-700">Amati 5 gambar perangkat berikut, lalu kelompokkan mana yang termasuk <strong>Hardware (Perangkat Keras)</strong> dan <strong>Software (Perangkat Lunak)</strong>! Klik kartu lalu klik wadah tujuan, atau gunakan tombol kategori pada kartu.</p>
+        </div>
+
+        <!-- Pool 5 Item Hardware & Software -->
+        <div class="mb-5">
+          <div class="text-xs font-extrabold text-slate-500 uppercase mb-2">Kartu Perangkat (5 Item):</div>
+          <div id="k4Pool" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 min-h-[84px] p-3.5 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300"></div>
+        </div>
+
+        <!-- Dua Kotak Kategori Hardware & Software -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div id="boxHardware" onclick="clickBoxK4('Hardware')"
+            class="cursor-pointer bg-blue-50 hover:bg-blue-100/70 transition rounded-3xl border-2 border-dashed border-blue-400 p-4 min-h-[230px]">
+            <div class="bg-blue-600 text-white font-extrabold text-center py-2 rounded-xl mb-1 shadow-sm">
+              🖥️ Hardware (Perangkat Keras)
+            </div>
+            <p class="text-xs text-center text-blue-700 font-bold mb-3">Perangkat fisik komputer yang dapat dilihat & disentuh</p>
+            <div id="listHardware" class="space-y-2"></div>
+          </div>
+
+          <div id="boxSoftware" onclick="clickBoxK4('Software')"
+            class="cursor-pointer bg-fuchsia-50 hover:bg-fuchsia-100/70 transition rounded-3xl border-2 border-dashed border-fuchsia-400 p-4 min-h-[230px]">
+            <div class="bg-purple-600 text-white font-extrabold text-center py-2 rounded-xl mb-1 shadow-sm">
+              💿 Software (Perangkat Lunak)
+            </div>
+            <p class="text-xs text-center text-purple-700 font-bold mb-3">Program atau aplikasi yang berjalan di komputer</p>
+            <div id="listSoftware" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="checkK4()" class="btn-bouncy bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-3 rounded-2xl shadow-md flex items-center gap-2">
+            <span>✅</span> Periksa Jawaban
+          </button>
+          <button type="button" onclick="resetK4()" class="btn-bouncy bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-4 py-3 rounded-2xl border-2 border-amber-300 flex items-center gap-2">
+            <span>🔄</span> Reset
+          </button>
+          <button type="button" onclick="switchTab(5)" class="btn-bouncy ml-auto bg-sky-100 hover:bg-sky-200 text-sky-800 font-extrabold px-4 py-3 rounded-2xl flex items-center gap-1.5">
+            Lanjut Kegiatan 5 <span>➡️</span>
+          </button>
+        </div>
+
+        <div id="fb4" class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== KEGIATAN 5 ==================== -->
+    <section id="panel5" class="panel hidden bg-white rounded-3xl border-4 border-lime-400 card-shadow overflow-hidden">
+      <div class="bg-gradient-to-r from-lime-500 to-emerald-500 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>🧩</span> Kegiatan 5. Melanjutkan Pola
+        </h2>
+        <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">Konsep: Pengenalan Pola (Pattern Recognition)</span>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="bg-lime-50 border-2 border-lime-200 rounded-2xl p-3.5 text-sm sm:text-base">
+          <p class="font-bold text-lime-900">📌 Petunjuk:</p>
+          <p class="text-slate-700">Perhatikan pola berikut, kemudian lanjutkan dengan memilih bentuk/warna atau menuliskan jawaban angkanya!</p>
+        </div>
+
+        <!-- A. Pola Bentuk -->
+        <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4">
+          <h3 class="font-extrabold text-slate-800 mb-3">A. Pola Bentuk (Isi 3 slot kosong berikutnya):</h3>
+          <div class="flex flex-wrap items-center gap-2.5 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center shadow-sm" title="Lingkaran Biru">
+              <span class="w-8 h-8 rounded-full bg-blue-500 inline-block"></span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center shadow-sm" title="Segitiga Merah">
+              <svg class="w-8 h-8 text-red-500" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,3 22,20 2,20"/></svg>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center shadow-sm" title="Lingkaran Biru">
+              <span class="w-8 h-8 rounded-full bg-blue-500 inline-block"></span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center shadow-sm" title="Segitiga Merah">
+              <svg class="w-8 h-8 text-red-500" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,3 22,20 2,20"/></svg>
+            </div>
+
+            <span class="font-extrabold text-slate-400 mx-1">➡️</span>
+
+            <button type="button" onclick="toggleShapeSlot(0)" id="shapeSlot0" class="w-12 h-12 rounded-xl bg-white border-2 border-dashed border-sky-400 flex items-center justify-center text-slate-400 font-bold hover:bg-sky-50" title="Klik untuk ganti bentuk">?</button>
+            <button type="button" onclick="toggleShapeSlot(1)" id="shapeSlot1" class="w-12 h-12 rounded-xl bg-white border-2 border-dashed border-sky-400 flex items-center justify-center text-slate-400 font-bold hover:bg-sky-50" title="Klik untuk ganti bentuk">?</button>
+            <button type="button" onclick="toggleShapeSlot(2)" id="shapeSlot2" class="w-12 h-12 rounded-xl bg-white border-2 border-dashed border-sky-400 flex items-center justify-center text-slate-400 font-bold hover:bg-sky-50" title="Klik untuk ganti bentuk">?</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-slate-600 mr-1">Pilih Bentuk:</span>
+            <button type="button" onclick="pickShape('circle-blue')" class="btn-bouncy bg-white hover:bg-blue-50 border-2 border-blue-300 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm">
+              <span class="w-4 h-4 rounded-full bg-blue-500 inline-block"></span> Lingkaran Biru
+            </button>
+            <button type="button" onclick="pickShape('triangle-red')" class="btn-bouncy bg-white hover:bg-red-50 border-2 border-red-300 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,3 22,20 2,20"/></svg> Segitiga Merah
+            </button>
+            <button type="button" onclick="resetShapeSlots()" class="text-xs text-slate-500 hover:text-slate-800 underline ml-2 font-bold">Kosongkan slot A</button>
+          </div>
+        </div>
+
+        <!-- B. Pola Warna -->
+        <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-4">
+          <h3 class="font-extrabold text-slate-800 mb-3">B. Pola Warna (Isi 2 slot kosong berikutnya):</h3>
+          <div class="flex flex-wrap items-center gap-2.5 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center shadow-sm">
+              <span class="w-8 h-8 rounded-full bg-red-500 inline-block"></span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center shadow-sm">
+              <span class="w-8 h-8 rounded-full bg-blue-500 inline-block"></span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center shadow-sm">
+              <span class="w-8 h-8 rounded-full bg-red-500 inline-block"></span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center shadow-sm">
+              <span class="w-8 h-8 rounded-full bg-blue-500 inline-block"></span>
+            </div>
+
+            <span class="font-extrabold text-slate-400 mx-1">➡️</span>
+
+            <button type="button" onclick="toggleColorSlot(0)" id="colorSlot0" class="w-12 h-12 rounded-xl bg-white border-2 border-dashed border-sky-400 flex items-center justify-center text-slate-400 font-bold hover:bg-sky-50" title="Klik untuk ganti warna">?</button>
+            <button type="button" onclick="toggleColorSlot(1)" id="colorSlot1" class="w-12 h-12 rounded-xl bg-white border-2 border-dashed border-sky-400 flex items-center justify-center text-slate-400 font-bold hover:bg-sky-50" title="Klik untuk ganti warna">?</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-slate-600 mr-1">Pilih Warna:</span>
+            <button type="button" onclick="pickColor('red')" class="btn-bouncy bg-white hover:bg-red-50 border-2 border-red-300 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm">
+              <span class="w-4 h-4 rounded-full bg-red-500 inline-block"></span> Merah
+            </button>
+            <button type="button" onclick="pickColor('blue')" class="btn-bouncy bg-white hover:bg-blue-50 border-2 border-blue-300 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm">
+              <span class="w-4 h-4 rounded-full bg-blue-500 inline-block"></span> Biru
+            </button>
+            <button type="button" onclick="resetColorSlots()" class="text-xs text-slate-500 hover:text-slate-800 underline ml-2 font-bold">Kosongkan slot B</button>
+          </div>
+        </div>
+
+        <!-- C. Pola Angka -->
+        <div class="bg-purple-50/70 border-2 border-purple-200 rounded-2xl p-4">
+          <h3 class="font-extrabold text-slate-800 mb-3">C. Pola Angka (Lengkapi 2 bilangan berikutnya):</h3>
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xl sm:text-2xl font-extrabold text-slate-800">
+            <span class="bg-white px-4 py-2 rounded-xl border-2 border-slate-200 shadow-sm">2</span>
+            <span class="text-slate-400">–</span>
+            <span class="bg-white px-4 py-2 rounded-xl border-2 border-slate-200 shadow-sm">4</span>
+            <span class="text-slate-400">–</span>
+            <span class="bg-white px-4 py-2 rounded-xl border-2 border-slate-200 shadow-sm">6</span>
+            <span class="text-slate-400">–</span>
+            <span class="bg-white px-4 py-2 rounded-xl border-2 border-slate-200 shadow-sm">8</span>
+            <span class="text-slate-400">–</span>
+            <input id="numSlot0" type="number" placeholder="?" aria-label="Angka berikutnya 1"
+              class="w-20 text-center py-2 rounded-xl border-2 border-dashed border-purple-400 bg-white focus:border-purple-600 focus:outline-none text-purple-700" />
+            <span class="text-slate-400">–</span>
+            <input id="numSlot1" type="number" placeholder="?" aria-label="Angka berikutnya 2"
+              class="w-20 text-center py-2 rounded-xl border-2 border-dashed border-purple-400 bg-white focus:border-purple-600 focus:outline-none text-purple-700" />
+          </div>
+          <p class="text-xs text-purple-700 font-bold mt-2">💡 Petunjuk: Setiap langkah bertambah +2 (pola bilangan genap).</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="checkK5()" class="btn-bouncy bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-3 rounded-2xl shadow-md flex items-center gap-2">
+            <span>✅</span> Periksa Pola
+          </button>
+          <button type="button" onclick="resetK5()" class="btn-bouncy bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-4 py-3 rounded-2xl border-2 border-amber-300 flex items-center gap-2">
+            <span>🔄</span> Reset
+          </button>
+          <button type="button" onclick="switchTab(6)" class="btn-bouncy ml-auto bg-pink-500 hover:bg-pink-600 text-white font-extrabold px-4 py-3 rounded-2xl shadow flex items-center gap-1.5">
+            Ke Refleksi & Laporan <span>🌟</span>
+          </button>
+        </div>
+
+        <div id="fb5" class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: REFLEKSI DIRI & KESIMPULAN ==================== -->
+    <section id="panel6" class="panel hidden bg-white rounded-3xl border-4 border-pink-400 card-shadow overflow-hidden">
+      <div class="bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>🌟</span> Refleksi Diri, Kesimpulan & Laporan Praktik
+        </h2>
+        <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">Ayo Belajar Koding dengan Gembira!</span>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Checklist Refleksi Diri -->
+          <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4">
+            <h3 class="font-extrabold text-pink-800 text-base mb-1 flex items-center gap-1.5">
+              <span>⭐</span> Refleksi Diri
+            </h3>
+            <p class="text-xs text-slate-600 font-semibold mb-3">Berilah tanda centang (✓) pada pernyataan yang sesuai dengan pengalamanmu:</p>
+            <div class="space-y-2.5" id="reflectionChecklist">
+              <label class="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-pink-200 cursor-pointer hover:bg-pink-100/50">
+                <input type="checkbox" id="ref1" onchange="updateSummaryPreview()" class="mt-0.5 w-5 h-5 accent-pink-500 rounded cursor-pointer" />
+                <span class="text-sm font-bold text-slate-700">Saya dapat menyusun urutan kegiatan.</span>
+              </label>
+              <label class="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-pink-200 cursor-pointer hover:bg-pink-100/50">
+                <input type="checkbox" id="ref2" onchange="updateSummaryPreview()" class="mt-0.5 w-5 h-5 accent-pink-500 rounded cursor-pointer" />
+                <span class="text-sm font-bold text-slate-700">Saya dapat memberi instruksi sederhana.</span>
+              </label>
+              <label class="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-pink-200 cursor-pointer hover:bg-pink-100/50">
+                <input type="checkbox" id="ref3" onchange="updateSummaryPreview()" class="mt-0.5 w-5 h-5 accent-pink-500 rounded cursor-pointer" />
+                <span class="text-sm font-bold text-slate-700">Saya dapat mengelompokkan benda.</span>
+              </label>
+              <label class="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-pink-200 cursor-pointer hover:bg-pink-100/50">
+                <input type="checkbox" id="ref4" onchange="updateSummaryPreview()" class="mt-0.5 w-5 h-5 accent-pink-500 rounded cursor-pointer" />
+                <span class="text-sm font-bold text-slate-700">Saya dapat membedakan hardware dan software.</span>
+              </label>
+              <label class="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-pink-200 cursor-pointer hover:bg-pink-100/50">
+                <input type="checkbox" id="ref5" onchange="updateSummaryPreview()" class="mt-0.5 w-5 h-5 accent-pink-500 rounded cursor-pointer" />
+                <span class="text-sm font-bold text-slate-700">Saya dapat menemukan dan melanjutkan pola.</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Kolom Kesimpulan -->
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col">
+            <h3 class="font-extrabold text-amber-900 text-base mb-1 flex items-center gap-1.5">
+              <span>📝</span> Kesimpulan
+            </h3>
+            <p class="text-xs text-slate-600 font-semibold mb-2">Hal baru yang saya pelajari hari ini adalah:</p>
+            <textarea id="conclusionText" rows="5" oninput="updateSummaryPreview()"
+              placeholder="Tuliskan kesimpulan belajarmu hari ini, misalnya: Hari ini saya belajar cara memberi perintah kepada robot secara urut, membedakan hardware dan software, serta melanjutkan pola..."
+              class="w-full flex-1 p-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 focus:outline-none text-sm font-semibold bg-white"></textarea>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <button type="button" onclick="appendConclusion('Saya belajar menyusun langkah kegiatan secara berurutan (algoritma) dan memberi perintah gerak kepada robot.')"
+                class="text-xs bg-white hover:bg-amber-100 text-amber-900 font-bold px-2.5 py-1 rounded-lg border border-amber-300">
+                + Ide Algoritma & Robot
+              </button>
+              <button type="button" onclick="appendConclusion('Saya juga belajar membedakan perangkat keras (hardware) dan perangkat lunak (software) serta melanjutkan pola.')"
+                class="text-xs bg-white hover:bg-amber-100 text-amber-900 font-bold px-2.5 py-1 rounded-lg border border-amber-300">
+                + Ide Hardware & Pola
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Laporan Hasil Praktik -->
+        <div class="bg-gradient-to-br from-sky-50 via-white to-emerald-50 border-4 border-sky-300 rounded-3xl p-5 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-200 pb-3 mb-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Kartu Laporan Hasil Praktik</span>
+              <h3 class="text-xl font-bold text-slate-800">Praktik Koding & Kecerdasan Artifisial – Kelas V</h3>
+            </div>
+            <div class="bg-amber-300 text-slate-900 font-extrabold px-4 py-1.5 rounded-2xl text-base shadow-sm">
+              Skor: <span id="summaryStars">0</span> / 5 ⭐
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm mb-4 bg-white p-3 rounded-2xl border border-sky-100">
+            <div><span class="text-slate-500 font-bold">Nama:</span> <strong id="sumName" class="text-slate-800">-</strong></div>
+            <div><span class="text-slate-500 font-bold">Kelas:</span> <strong id="sumClass" class="text-slate-800">Belum dipilih</strong></div>
+            <div><span class="text-slate-500 font-bold">Hari/Tanggal:</span> <strong id="sumDate" class="text-slate-800">-</strong></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4 text-center text-xs font-extrabold">
+            <div id="stat1" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200">Keg. 1<br>Belum</div>
+            <div id="stat2" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200">Keg. 2<br>Belum</div>
+            <div id="stat3" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200">Keg. 3<br>Belum</div>
+            <div id="stat4" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200">Keg. 4<br>Belum</div>
+            <div id="stat5" class="p-2.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 col-span-2 sm:col-span-1">Keg. 5<br>Belum</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 text-sm space-y-2">
+            <div>
+              <span class="font-extrabold text-pink-700">Refleksi Diri Tercentang:</span>
+              <span id="sumRefCount" class="font-bold text-slate-700">0 dari 5 pernyataan</span>
+            </div>
+            <div>
+              <span class="font-extrabold text-amber-800">Kesimpulan Saya:</span>
+              <p id="sumConclusion" class="italic text-slate-700 mt-0.5">"Belum diisi..."</p>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button type="button" id="submitSheetBtn" onclick="submitToGoogleSheets()" class="btn-bouncy bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-2xl shadow flex items-center gap-2 text-sm">
+              <span>☁️</span> Kirim Hasil ke Guru (Google Sheets)
+            </button>
+            <button type="button" onclick="copyReport()" class="btn-bouncy bg-sky-600 hover:bg-sky-700 text-white font-extrabold px-4 py-2.5 rounded-2xl shadow flex items-center gap-2 text-sm">
+              <span>📋</span> Salin Laporan
+            </button>
+            <button type="button" onclick="window.print()" class="btn-bouncy bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-2xl shadow flex items-center gap-2 text-sm">
+              <span>🖨️</span> Cetak Laporan
+            </button>
+          </div>
+          <div id="sheetFeedback" class="mt-2.5 text-xs sm:text-sm font-bold"></div>
+          <div id="copyFeedback" class="mt-1.5 text-xs font-bold text-emerald-700"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ============================================================
+       0. KONFIGURASI GOOGLE APPS SCRIPT WEB APP
+    ============================================================ */
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyNfShKWay_Ti4MJjVpH-8N7KJhlQhIAgmToeB2ge2efbYWeArW3Jc_-BV1CFMQvVLxGg/exec";
+
+    /* ============================================================
+       1. INISIALISASI TANGGAL OTOMATIS & SISTEM SUARA
+    ============================================================ */
+    function setInitialIndonesianDate() {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const now = new Date();
+      const formatted = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      const dateInput = document.getElementById('studentDate');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = formatted;
+      }
+    }
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.07);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'step') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(170, now + 0.22);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+      } catch (err) {
+        // Abaikan jika browser membatasi Web Audio
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Suara Aktif' : 'Suara Mati';
+      if (soundEnabled) playTone('click');
+    }
+
+    const starsEarned = { 1: false, 2: false, 3: false, 4: false, 5: false };
+
+    function awardStar(activityNum) {
+      starsEarned[activityNum] = true;
+      const total = Object.values(starsEarned).filter(Boolean).length;
+      document.getElementById('totalStars').textContent = total;
+      document.getElementById('summaryStars').textContent = total;
+      document.getElementById('badge' + activityNum).classList.remove('hidden');
+
+      const statEl = document.getElementById('stat' + activityNum);
+      if (statEl) {
+        statEl.className = 'p-2.5 rounded-xl bg-emerald-100 text-emerald-800 border-2 border-emerald-400';
+        statEl.innerHTML = `Keg. ${activityNum}<br>⭐ Selesai`;
+      }
+
+      const refCheckbox = document.getElementById('ref' + activityNum);
+      if (refCheckbox) refCheckbox.checked = true;
+      updateSummaryPreview();
+    }
+
+    function switchTab(num) {
+      playTone('click');
+      const activeColors = {
+        1: 'bg-orange-500 text-white shadow',
+        2: 'bg-emerald-500 text-white shadow',
+        3: 'bg-purple-500 text-white shadow',
+        4: 'bg-sky-500 text-white shadow',
+        5: 'bg-lime-600 text-white shadow',
+        6: 'bg-pink-500 text-white shadow'
+      };
+      for (let i = 1; i <= 6; i++) {
+        const panel = document.getElementById('panel' + i);
+        const btn = document.getElementById('tabBtn' + i);
+        if (!panel || !btn) continue;
+        if (i === num) {
+          panel.classList.remove('hidden');
+          btn.className = `tab-btn btn-bouncy shrink-0 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 ${activeColors[i]}`;
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'tab-btn btn-bouncy shrink-0 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-sky-100';
+        }
+      }
+      if (num === 6) updateSummaryPreview();
+    }
+
+    /* ============================================================
+       2. KEGIATAN 1: MENYUSUN URUTAN KEGIATAN (SEQUENCING)
+    ============================================================ */
+    const k1Activities = [
+      { id: 'bangun', label: 'Bangun tidur', icon: '🛏️', order: 1, color: 'bg-sky-100 border-sky-300' },
+      { id: 'mandi', label: 'Mandi', icon: '🚿', order: 2, color: 'bg-cyan-100 border-cyan-300' },
+      { id: 'seragam', label: 'Memakai seragam', icon: '👔', order: 3, color: 'bg-amber-100 border-amber-300' },
+      { id: 'sarapan', label: 'Sarapan pagi', icon: '🥣', order: 4, color: 'bg-orange-100 border-orange-300' },
+      { id: 'berangkat', label: 'Berangkat ke sekolah', icon: '🎒', order: 5, color: 'bg-emerald-100 border-emerald-300' }
+    ];
+
+    // Susunan awal mengikuti LKM: Sarapan pagi, Bangun tidur, Berangkat ke sekolah, Mandi, Memakai seragam
+    let k1Current = [
+      k1Activities[3],
+      k1Activities[0],
+      k1Activities[4],
+      k1Activities[1],
+      k1Activities[2]
+    ];
+
+    function renderK1() {
+      const container = document.getElementById('k1Cards');
+      if (!container) return;
+      container.innerHTML = '';
+
+      k1Current.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 ${item.color} p-3.5 flex flex-col items-center justify-between text-center shadow-sm transition`;
+
+        let optionsHtml = '';
+        for (let n = 1; n <= 5; n++) {
+          optionsHtml += `<option value="${n - 1}" ${index === n - 1 ? 'selected' : ''}>Urutan ${n}</option>`;
+        }
+
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="bg-white text-orange-700 font-extrabold text-xs px-2.5 py-0.5 rounded-full border border-orange-200">No. ${index + 1}</span>
+            <div class="flex gap-1">
+              <button type="button" onclick="moveK1Step(${index}, -1)" ${index === 0 ? 'disabled' : ''}
+                class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-xs font-extrabold disabled:opacity-40 hover:bg-orange-100" title="Geser ke kiri/atas">⬅️</button>
+              <button type="button" onclick="moveK1Step(${index}, 1)" ${index === 4 ? 'disabled' : ''}
+                class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-xs font-extrabold disabled:opacity-40 hover:bg-orange-100" title="Geser ke kanan/bawah">➡️</button>
+            </div>
+          </div>
+          <div class="text-5xl my-2">${item.icon}</div>
+          <div class="font-extrabold text-slate-800 text-sm mb-3">${item.label}</div>
+          <div class="w-full pt-2 border-t border-black/10">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Nomor Urutan:</label>
+            <select onchange="moveK1ToPosition(${index}, parseInt(this.value, 10))"
+              class="w-full px-2 py-1.5 rounded-xl bg-white border-2 border-orange-300 font-extrabold text-xs text-slate-800 cursor-pointer focus:outline-none focus:border-orange-500">
+              ${optionsHtml}
+            </select>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function moveK1Step(idx, delta) {
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= k1Current.length) return;
+      playTone('click');
+      const temp = k1Current[idx];
+      k1Current[idx] = k1Current[targetIdx];
+      k1Current[targetIdx] = temp;
+      renderK1();
+    }
+
+    function moveK1ToPosition(fromIdx, toIdx) {
+      if (isNaN(toIdx) || fromIdx === toIdx || toIdx < 0 || toIdx >= k1Current.length) return;
+      playTone('click');
+      const moved = k1Current.splice(fromIdx, 1)[0];
+      k1Current.splice(toIdx, 0, moved);
+      renderK1();
+    }
+
+    function fillK1Answer(text) {
+      playTone('click');
+      document.getElementById('k1Reflection').value = text;
+      updateSummaryPreview();
+    }
+
+    function checkK1() {
+      const isOrderCorrect = k1Current.every((item, idx) => item.order === idx + 1);
+      const fb = document.getElementById('fb1');
+
+      if (isOrderCorrect) {
+        playTone('success');
+        awardStar(1);
+        fb.innerHTML = `
+          <div class="animate-pop bg-emerald-100 border-2 border-emerald-400 text-emerald-900 p-4 rounded-2xl font-bold">
+            🎉 Hebat sekali! Urutan kegiatan pagimu sudah tepat: <strong>1. Bangun tidur → 2. Mandi → 3. Memakai seragam → 4. Sarapan pagi → 5. Berangkat ke sekolah</strong>. Kamu mendapatkan 1 Bintang! ⭐
+          </div>`;
+      } else {
+        playTone('error');
+        fb.innerHTML = `
+          <div class="animate-pop bg-rose-100 border-2 border-rose-400 text-rose-900 p-4 rounded-2xl font-bold">
+            🤔 Belum tepat! Coba periksa kembali urutan kegiatan mulai dari bangun tidur sampai berangkat ke sekolah ya.
+          </div>`;
+      }
+    }
+
+    function resetK1() {
+      playTone('click');
+      k1Current = [
+        k1Activities[3],
+        k1Activities[0],
+        k1Activities[4],
+        k1Activities[1],
+        k1Activities[2]
+      ];
+      document.getElementById('fb1').innerHTML = '';
+      renderK1();
+    }
+
+    /* ============================================================
+       3. KEGIATAN 2: MEMBERI INSTRUKSI KEPADA ROBOT (GRID 4x4)
+    ============================================================ */
+    let robotCommands = [];
+    let robotPos = { r: 0, c: 0 };
+    const schoolPos = { r: 3, c: 2 }; // Baris 4, Kolom 3
+    let visitedCells = new Set(['0,0']);
+    let isRobotRunning = false;
+
+    const dirIcons = {
+      'Atas': '⬆️',
+      'Bawah': '⬇️',
+      'Kiri': '⬅️',
+      'Kanan': '➡️'
+    };
+
+    function renderRobotGrid() {
+      const grid = document.getElementById('robotGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const key = `${r},${c}`;
+          const isRobot = (robotPos.r === r && robotPos.c === c);
+          const isSchool = (schoolPos.r === r && schoolPos.c === c);
+          const isStart = (r === 0 && c === 0);
+          const isVisited = visitedCells.has(key);
+
+          let cellBg = 'bg-white border-sky-300';
+          if (isVisited) cellBg = 'bg-emerald-200 border-emerald-500';
+          if (isSchool) cellBg = isVisited ? 'bg-amber-300 border-emerald-600' : 'bg-amber-100 border-amber-400';
+
+          const cell = document.createElement('div');
+          cell.className = `w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 ${cellBg} flex flex-col items-center justify-center relative transition-all duration-200 shadow-sm`;
+
+          let content = '';
+          if (isRobot && isSchool) {
+            content = `<div class="text-2xl sm:text-3xl animate-bounce">🤖🏫</div><span class="text-[10px] font-extrabold bg-emerald-600 text-white px-1.5 rounded">Sampai!</span>`;
+          } else if (isRobot) {
+            content = `<div class="text-3xl sm:text-4xl robot-float">🤖</div>${isStart ? '<span class="text-[10px] font-extrabold bg-blue-600 text-white px-1.5 rounded">Mulai</span>' : ''}`;
+          } else if (isSchool) {
+            content = `<div class="text-3xl sm:text-4xl">🏫</div><span class="text-[10px] font-extrabold bg-sky-600 text-white px-1.5 rounded">Sekolah</span>`;
+          } else if (isStart) {
+            content = `<span class="text-[10px] font-extrabold text-blue-600">Mulai</span>`;
+          } else if (isVisited) {
+            content = `<span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>`;
+          }
+
+          cell.innerHTML = content;
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function renderCmdList() {
+      const list = document.getElementById('cmdList');
+      const countEl = document.getElementById('cmdCount');
+      if (!list || !countEl) return;
+      countEl.textContent = robotCommands.length;
+
+      if (robotCommands.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 italic py-6 text-center">Belum ada perintah gerak. Klik tombol arah (Atas, Bawah, Kiri, Kanan) di atas!</div>`;
+        return;
+      }
+
+      list.innerHTML = robotCommands.map((cmd, idx) => `
+        <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-xl border border-lime-300 text-sm font-bold shadow-sm">
+          <span><span class="text-lime-700 font-extrabold mr-1.5">${idx + 1}.</span> ${dirIcons[cmd]} Gerak ke <strong>${cmd}</strong></span>
+          <button type="button" onclick="deleteCmdAt(${idx})" class="text-xs text-rose-500 hover:text-rose-700 font-extrabold px-1.5" title="Hapus langkah ini">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addCmd(dir) {
+      if (isRobotRunning || robotCommands.length >= 12) return;
+      playTone('click');
+      robotCommands.push(dir);
+      renderCmdList();
+    }
+
+    function removeLastCmd() {
+      if (isRobotRunning || robotCommands.length === 0) return;
+      playTone('click');
+      robotCommands.pop();
+      renderCmdList();
+    }
+
+    function deleteCmdAt(idx) {
+      if (isRobotRunning) return;
+      playTone('click');
+      robotCommands.splice(idx, 1);
+      renderCmdList();
+    }
+
+    async function runRobot() {
+      if (isRobotRunning) return;
+      const fb = document.getElementById('fb2');
+
+      if (robotCommands.length === 0) {
+        playTone('error');
+        fb.innerHTML = `<div class="animate-pop bg-amber-100 border-2 border-amber-400 text-amber-900 p-3.5 rounded-2xl font-bold">⚠️ Susun minimal 1 perintah arah terlebih dahulu ya!</div>`;
+        return;
+      }
+
+      isRobotRunning = true;
+      robotPos = { r: 0, c: 0 };
+      visitedCells = new Set(['0,0']);
+      fb.innerHTML = '';
+      renderRobotGrid();
+
+      for (let i = 0; i < robotCommands.length; i++) {
+        await new Promise(res => setTimeout(res, 400));
+        const cmd = robotCommands[i];
+        let nextR = robotPos.r;
+        let nextC = robotPos.c;
+
+        if (cmd === 'Atas') nextR--;
+        if (cmd === 'Bawah') nextR++;
+        if (cmd === 'Kiri') nextC--;
+        if (cmd === 'Kanan') nextC++;
+
+        if (nextR < 0 || nextR > 3 || nextC < 0 || nextC > 3) {
+          playTone('error');
+          fb.innerHTML = `<div class="animate-pop bg-rose-100 border-2 border-rose-400 text-rose-900 p-4 rounded-2xl font-bold">
+            🚧 Ups! Pada langkah ke-${i + 1} (${cmd}), robot keluar dari batas papan! Klik <strong>Reset</strong> dan perbaiki perintahnya.
+          </div>`;
+          isRobotRunning = false;
+          return;
+        }
+
+        robotPos = { r: nextR, c: nextC };
+        visitedCells.add(`${nextR},${nextC}`);
+        playTone('step');
+        renderRobotGrid();
+      }
+
+      await new Promise(res => setTimeout(res, 200));
+      if (robotPos.r === schoolPos.r && robotPos.c === schoolPos.c) {
+        playTone('success');
+        awardStar(2);
+        fb.innerHTML = `<div class="animate-pop bg-emerald-100 border-2 border-emerald-400 text-emerald-900 p-4 rounded-2xl font-bold">
+          🎉 Berhasil! Robot tiba di Sekolah dengan selamat dalam <strong>${robotCommands.length} langkah</strong>! Kamu mendapatkan 1 Bintang! ⭐
+        </div>`;
+      } else {
+        playTone('error');
+        fb.innerHTML = `<div class="animate-pop bg-amber-100 border-2 border-amber-400 text-amber-900 p-4 rounded-2xl font-bold">
+          🤖 Robot berhenti di Baris ${robotPos.r + 1}, Kolom ${robotPos.c + 1} — belum sampai di Sekolah (Baris 4, Kolom 3). Tambahkan atau perbaiki langkahnya ya!
+        </div>`;
+      }
+      isRobotRunning = false;
+    }
+
+    function resetK2() {
+      if (isRobotRunning) return;
+      playTone('click');
+      robotCommands = [];
+      robotPos = { r: 0, c: 0 };
+      visitedCells = new Set(['0,0']);
+      document.getElementById('fb2').innerHTML = '';
+      renderRobotGrid();
+      renderCmdList();
+    }
+
+    /* ============================================================
+       4. KEGIATAN 3: MENGELOMPOKKAN BENDA (KLASIFIKASI)
+    ============================================================ */
+    const k3ItemsData = [
+      { id: 'buku', name: 'Buku', icon: '📕', category: 'Alat Tulis' },
+      { id: 'pensil', name: 'Pensil', icon: '✏️', category: 'Alat Tulis' },
+      { id: 'apel', name: 'Apel', icon: '🍎', category: 'Buah-buahan' },
+      { id: 'mangga', name: 'Mangga', icon: '🥭', category: 'Buah-buahan' },
+      { id: 'penghapus', name: 'Penghapus', icon: '🧽', category: 'Alat Tulis' },
+      { id: 'pisang', name: 'Pisang', icon: '🍌', category: 'Buah-buahan' }
+    ];
+
+    let k3Placements = {};
+    let selectedK3Item = null;
+
+    function renderK3() {
+      const pool = document.getElementById('k3Pool');
+      const listAT = document.getElementById('listAlatTulis');
+      const listBH = document.getElementById('listBuah');
+      if (!pool || !listAT || !listBH) return;
+
+      pool.innerHTML = '';
+      listAT.innerHTML = '';
+      listBH.innerHTML = '';
+
+      let unplacedCount = 0;
+
+      k3ItemsData.forEach(item => {
+        const placedCat = k3Placements[item.id];
+        if (!placedCat) {
+          unplacedCount++;
+          const isSel = selectedK3Item === item.id;
+          const card = document.createElement('div');
+          card.onclick = () => {
+            playTone('click');
+            selectedK3Item = (selectedK3Item === item.id) ? null : item.id;
+            renderK3();
+          };
+          card.className = `cursor-pointer select-none p-3 rounded-2xl border-2 transition flex flex-col justify-between gap-2 ${
+            isSel ? 'bg-purple-100 border-purple-600 ring-2 ring-purple-300 shadow-md' : 'bg-white border-slate-300 hover:border-purple-400 shadow-sm'
+          }`;
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="text-3xl">${item.icon}</span>
+              <span class="font-extrabold text-slate-800 text-sm">${item.name}</span>
+            </div>
+            <div class="flex gap-1.5 pt-1 border-t border-slate-100">
+              <button type="button" onclick="event.stopPropagation(); assignK3Item('${item.id}', 'Alat Tulis')"
+                class="flex-1 bg-sky-100 hover:bg-sky-500 hover:text-white text-sky-800 font-extrabold text-[11px] py-1 px-2 rounded-lg transition">
+                + Alat Tulis
+              </button>
+              <button type="button" onclick="event.stopPropagation(); assignK3Item('${item.id}', 'Buah-buahan')"
+                class="flex-1 bg-lime-100 hover:bg-lime-600 hover:text-white text-lime-800 font-extrabold text-[11px] py-1 px-2 rounded-lg transition">
+                + Buah
+              </button>
+            </div>
+          `;
+          pool.appendChild(card);
+        } else {
+          const row = document.createElement('div');
+          row.onclick = (e) => {
+            e.stopPropagation();
+            playTone('click');
+            delete k3Placements[item.id];
+            renderK3();
+          };
+          row.className = 'bg-white px-3.5 py-2 rounded-xl border border-slate-200 font-bold text-sm flex items-center justify-between shadow-sm hover:bg-rose-50 cursor-pointer';
+          row.innerHTML = `<span class="flex items-center gap-2"><span class="text-xl">${item.icon}</span> ${item.name}</span> <span class="text-xs text-rose-500 font-extrabold">Kembalikan ✕</span>`;
+          if (placedCat === 'Alat Tulis') listAT.appendChild(row);
+          else listBH.appendChild(row);
+        }
+      });
+
+      if (unplacedCount === 0) {
+        pool.innerHTML = `<div class="col-span-full text-xs text-emerald-700 font-bold py-4 text-center">✨ Semua 6 benda sudah dimasukkan ke dalam wadah kategori!</div>`;
+      }
+    }
+
+    function assignK3Item(id, cat) {
+      playTone('click');
+      k3Placements[id] = cat;
+      selectedK3Item = null;
+      renderK3();
+    }
+
+    function clickBoxK3(cat) {
+      if (!selectedK3Item) return;
+      assignK3Item(selectedK3Item, cat);
+    }
+
+    function fillK3Answer(text) {
+      playTone('click');
+      document.getElementById('k3Reflection').value = text;
+      updateSummaryPreview();
+    }
+
+    function checkK3() {
+      const fb = document.getElementById('fb3');
+      if (Object.keys(k3Placements).length < k3ItemsData.length) {
+        playTone('error');
+        fb.innerHTML = `<div class="animate-pop bg-amber-100 border-2 border-amber-400 text-amber-900 p-4 rounded-2xl font-bold">⚠️ Masukkan semua 6 benda ke wadah kategori terlebih dahulu ya!</div>`;
+        return;
+      }
+
+      const allCorrect = k3ItemsData.every(it => k3Placements[it.id] === it.category);
+      if (allCorrect) {
+        playTone('success');
+        awardStar(3);
+        fb.innerHTML = `<div class="animate-pop bg-emerald-100 border-2 border-emerald-400 text-emerald-900 p-4 rounded-2xl font-bold">
+          🎉 Tepat sekali! <strong>Alat Tulis</strong> (Buku, Pensil, Penghapus) dan <strong>Buah-buahan</strong> (Apel, Mangga, Pisang) sudah dikelompokkan dengan benar! ⭐
+        </div>`;
+      } else {
+        playTone('error');
+        fb.innerHTML = `<div class="animate-pop bg-rose-100 border-2 border-rose-400 text-rose-900 p-4 rounded-2xl font-bold">
+          🤔 Masih ada benda yang tertukar wadahnya. Klik benda di dalam wadah untuk mengembalikannya lalu coba lagi!
+        </div>`;
+      }
+    }
+
+    function resetK3() {
+      playTone('click');
+      k3Placements = {};
+      selectedK3Item = null;
+      document.getElementById('fb3').innerHTML = '';
+      renderK3();
+    }
+
+    /* ============================================================
+       5. KEGIATAN 4: MENGENAL HARDWARE DAN SOFTWARE (5 ITEM LKM)
+    ============================================================ */
+    const k4ItemsData = [
+      { id: 'monitor', name: 'Monitor', icon: '🖥️', category: 'Hardware' },
+      { id: 'keyboard', name: 'Keyboard', icon: '⌨️', category: 'Hardware' },
+      { id: 'mouse', name: 'Mouse', icon: '🖱️', category: 'Hardware' },
+      { id: 'printer', name: 'Printer', icon: '🖨️', category: 'Hardware' },
+      { id: 'ppt', name: 'Aplikasi Presentasi (PowerPoint)', icon: '📊', category: 'Software' }
+    ];
+
+    let k4Placements = {};
+    let selectedK4Item = null;
+
+    function renderK4() {
+      const pool = document.getElementById('k4Pool');
+      const listHW = document.getElementById('listHardware');
+      const listSW = document.getElementById('listSoftware');
+      if (!pool || !listHW || !listSW) return;
+
+      pool.innerHTML = '';
+      listHW.innerHTML = '';
+      listSW.innerHTML = '';
+
+      let unplacedCount = 0;
+      const hwItems = [];
+      const swItems = [];
+
+      k4ItemsData.forEach(item => {
+        const placedCat = k4Placements[item.id];
+        if (!placedCat) {
+          unplacedCount++;
+          const isSel = selectedK4Item === item.id;
+          const card = document.createElement('div');
+          card.onclick = () => {
+            playTone('click');
+            selectedK4Item = (selectedK4Item === item.id) ? null : item.id;
+            renderK4();
+          };
+          card.className = `cursor-pointer select-none p-3 rounded-2xl border-2 transition flex flex-col justify-between gap-2 ${
+            isSel ? 'bg-sky-100 border-sky-600 ring-2 ring-sky-300 shadow-md' : 'bg-white border-slate-300 hover:border-sky-400 shadow-sm'
+          }`;
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="text-3xl">${item.icon}</span>
+              <span class="font-extrabold text-slate-800 text-sm">${item.name}</span>
+            </div>
+            <div class="flex gap-1.5 pt-1 border-t border-slate-100">
+              <button type="button" onclick="event.stopPropagation(); assignK4Item('${item.id}', 'Hardware')"
+                class="flex-1 bg-blue-100 hover:bg-blue-600 hover:text-white text-blue-800 font-extrabold text-[11px] py-1 px-2 rounded-lg transition">
+                + Hardware
+              </button>
+              <button type="button" onclick="event.stopPropagation(); assignK4Item('${item.id}', 'Software')"
+                class="flex-1 bg-purple-100 hover:bg-purple-600 hover:text-white text-purple-800 font-extrabold text-[11px] py-1 px-2 rounded-lg transition">
+                + Software
+              </button>
+            </div>
+          `;
+          pool.appendChild(card);
+        } else if (placedCat === 'Hardware') {
+          hwItems.push(item);
+        } else {
+          swItems.push(item);
+        }
+      });
+
+      // Render baris bernomor untuk Hardware
+      const hwSlotCount = Math.max(3, hwItems.length);
+      for (let i = 0; i < hwSlotCount; i++) {
+        const it = hwItems[i];
+        const row = document.createElement('div');
+        if (it) {
+          row.onclick = (e) => {
+            e.stopPropagation();
+            playTone('click');
+            delete k4Placements[it.id];
+            renderK4();
+          };
+          row.className = 'bg-white px-3.5 py-2 rounded-xl border border-blue-200 font-bold text-sm flex items-center justify-between shadow-sm hover:bg-rose-50 cursor-pointer';
+          row.innerHTML = `<span class="flex items-center gap-2"><span class="font-extrabold text-blue-700">${i + 1}.</span> <span class="text-xl">${it.icon}</span> ${it.name}</span> <span class="text-xs text-rose-500 font-extrabold">Kembalikan ✕</span>`;
+        } else {
+          row.className = 'bg-white/60 px-3.5 py-2 rounded-xl border border-dashed border-blue-200 text-xs font-bold text-blue-400';
+          row.innerHTML = `${i + 1}. ........................................`;
+        }
+        listHW.appendChild(row);
+      }
+
+      // Render baris bernomor 1-3 untuk Software (sesuai LKM)
+      const swSlotCount = Math.max(3, swItems.length);
+      for (let i = 0; i < swSlotCount; i++) {
+        const it = swItems[i];
+        const row = document.createElement('div');
+        if (it) {
+          row.onclick = (e) => {
+            e.stopPropagation();
+            playTone('click');
+            delete k4Placements[it.id];
+            renderK4();
+          };
+          row.className = 'bg-white px-3.5 py-2 rounded-xl border border-purple-200 font-bold text-sm flex items-center justify-between shadow-sm hover:bg-rose-50 cursor-pointer';
+          row.innerHTML = `<span class="flex items-center gap-2"><span class="font-extrabold text-purple-700">${i + 1}.</span> <span class="text-xl">${it.icon}</span> ${it.name}</span> <span class="text-xs text-rose-500 font-extrabold">Kembalikan ✕</span>`;
+        } else {
+          row.className = 'bg-white/60 px-3.5 py-2 rounded-xl border border-dashed border-purple-200 text-xs font-bold text-purple-400';
+          row.innerHTML = `${i + 1}. ........................................`;
+        }
+        listSW.appendChild(row);
+      }
+
+      if (unplacedCount === 0) {
+        pool.innerHTML = `<div class="col-span-full text-xs text-emerald-700 font-bold py-4 text-center">✨ Semua 5 perangkat sudah dikelompokkan!</div>`;
+      }
+    }
+
+    function assignK4Item(id, cat) {
+      playTone('click');
+      k4Placements[id] = cat;
+      selectedK4Item = null;
+      renderK4();
+    }
+
+    function clickBoxK4(cat) {
+      if (!selectedK4Item) return;
+      assignK4Item(selectedK4Item, cat);
+    }
+
+    function checkK4() {
+      const fb = document.getElementById('fb4');
+      if (Object.keys(k4Placements).length < k4ItemsData.length) {
+        playTone('error');
+        fb.innerHTML = `<div class="animate-pop bg-amber-100 border-2 border-amber-400 text-amber-900 p-4 rounded-2xl font-bold">⚠️ Masukkan semua 5 perangkat ke kotak Hardware atau Software terlebih dahulu!</div>`;
+        return;
+      }
+
+      const allCorrect = k4ItemsData.every(it => k4Placements[it.id] === it.category);
+      if (allCorrect) {
+        playTone('success');
+        awardStar(4);
+        fb.innerHTML = `<div class="animate-pop bg-emerald-100 border-2 border-emerald-400 text-emerald-900 p-4 rounded-2xl font-bold">
+          🎉 Luar biasa! Kamu berhasil membedakan <strong>Hardware</strong> (Monitor, Keyboard, Mouse, Printer) dan <strong>Software</strong> (Aplikasi Presentasi / PowerPoint)! ⭐
+        </div>`;
+      } else {
+        playTone('error');
+        fb.innerHTML = `<div class="animate-pop bg-rose-100 border-2 border-rose-400 text-rose-900 p-4 rounded-2xl font-bold">
+          🤔 Masih ada yang tertukar. Ingat: <strong>Hardware</strong> adalah perangkat fisik yang bisa disentuh, sedangkan <strong>Software</strong> adalah program/aplikasi komputer!
+        </div>`;
+      }
+    }
+
+    function resetK4() {
+      playTone('click');
+      k4Placements = {};
+      selectedK4Item = null;
+      document.getElementById('fb4').innerHTML = '';
+      renderK4();
+    }
+
+    /* ============================================================
+       6. KEGIATAN 5: MELANJUTKAN POLA (PATTERN RECOGNITION)
+    ============================================================ */
+    let shapeSlots = [null, null, null];
+    let colorSlots = [null, null];
+
+    function renderShapeSlots() {
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById('shapeSlot' + i);
+        if (!el) continue;
+        const val = shapeSlots[i];
+        if (!val) {
+          el.innerHTML = '?';
+          el.className = 'w-12 h-12 rounded-xl bg-white border-2 border-dashed border-sky-400 flex items-center justify-center text-slate-400 font-bold hover:bg-sky-50';
+        } else if (val === 'circle-blue') {
+          el.innerHTML = '<span class="w-8 h-8 rounded-full bg-blue-500 inline-block"></span>';
+          el.className = 'w-12 h-12 rounded-xl bg-white border-2 border-blue-400 flex items-center justify-center shadow-sm';
+        } else {
+          el.innerHTML = '<svg class="w-8 h-8 text-red-500" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,3 22,20 2,20"/></svg>';
+          el.className = 'w-12 h-12 rounded-xl bg-white border-2 border-red-400 flex items-center justify-center shadow-sm';
+        }
+      }
+    }
+
+    function pickShape(type) {
+      playTone('click');
+      const emptyIdx = shapeSlots.indexOf(null);
+      if (emptyIdx !== -1) {
+        shapeSlots[emptyIdx] = type;
+      } else {
+        shapeSlots = [shapeSlots[1], shapeSlots[2], type];
+      }
+      renderShapeSlots();
+    }
+
+    function toggleShapeSlot(idx) {
+      playTone('click');
+      if (shapeSlots[idx] === null) shapeSlots[idx] = 'circle-blue';
+      else if (shapeSlots[idx] === 'circle-blue') shapeSlots[idx] = 'triangle-red';
+      else shapeSlots[idx] = null;
+      renderShapeSlots();
+    }
+
+    function resetShapeSlots() {
+      playTone('click');
+      shapeSlots = [null, null, null];
+      renderShapeSlots();
+    }
+
+    function renderColorSlots() {
+      for (let i = 0; i < 2; i++) {
+        const el = document.getElementById('colorSlot' + i);
+        if (!el) continue;
+        const val = colorSlots[i];
+        if (!val) {
+          el.innerHTML = '?';
+          el.className = 'w-12 h-12 rounded-xl bg-white border-2 border-dashed border-sky-400 flex items-center justify-center text-slate-400 font-bold hover:bg-sky-50';
+        } else if (val === 'red') {
+          el.innerHTML = '<span class="w-8 h-8 rounded-full bg-red-500 inline-block"></span>';
+          el.className = 'w-12 h-12 rounded-xl bg-white border-2 border-red-400 flex items-center justify-center shadow-sm';
+        } else {
+          el.innerHTML = '<span class="w-8 h-8 rounded-full bg-blue-500 inline-block"></span>';
+          el.className = 'w-12 h-12 rounded-xl bg-white border-2 border-blue-400 flex items-center justify-center shadow-sm';
+        }
+      }
+    }
+
+    function pickColor(color) {
+      playTone('click');
+      const emptyIdx = colorSlots.indexOf(null);
+      if (emptyIdx !== -1) {
+        colorSlots[emptyIdx] = color;
+      } else {
+        colorSlots = [colorSlots[1], color];
+      }
+      renderColorSlots();
+    }
+
+    function toggleColorSlot(idx) {
+      playTone('click');
+      if (colorSlots[idx] === null) colorSlots[idx] = 'red';
+      else if (colorSlots[idx] === 'red') colorSlots[idx] = 'blue';
+      else colorSlots[idx] = null;
+      renderColorSlots();
+    }
+
+    function resetColorSlots() {
+      playTone('click');
+      colorSlots = [null, null];
+      renderColorSlots();
+    }
+
+    function checkK5() {
+      const okA = shapeSlots[0] === 'circle-blue' && shapeSlots[1] === 'triangle-red' && shapeSlots[2] === 'circle-blue';
+      const okB = colorSlots[0] === 'red' && colorSlots[1] === 'blue';
+      const n0 = parseInt(document.getElementById('numSlot0').value, 10);
+      const n1 = parseInt(document.getElementById('numSlot1').value, 10);
+      const okC = (n0 === 10 && n1 === 12);
+
+      const fb = document.getElementById('fb5');
+      if (okA && okB && okC) {
+        playTone('success');
+        awardStar(5);
+        fb.innerHTML = `<div class="animate-pop bg-emerald-100 border-2 border-emerald-400 text-emerald-900 p-4 rounded-2xl font-bold">
+          🎉 Sempurna! Semua pola berhasil kamu lanjutkan: Pola A (Lingkaran Biru – Segitiga Merah – Lingkaran Biru), Pola B (Merah – Biru), dan Pola C (10 – 12)! ⭐
+        </div>`;
+      } else {
+        playTone('error');
+        const hints = [];
+        if (!okA) hints.push('Bagian A (Lingkaran Biru, Segitiga Merah, Lingkaran Biru)');
+        if (!okB) hints.push('Bagian B (Merah, Biru)');
+        if (!okC) hints.push('Bagian C (10 dan 12)');
+        fb.innerHTML = `<div class="animate-pop bg-rose-100 border-2 border-rose-400 text-rose-900 p-4 rounded-2xl font-bold">
+          🤔 Belum semua pola tepat. Periksa kembali: <strong>${hints.join(', ')}</strong>.
+        </div>`;
+      }
+    }
+
+    function resetK5() {
+      playTone('click');
+      shapeSlots = [null, null, null];
+      colorSlots = [null, null];
+      document.getElementById('numSlot0').value = '';
+      document.getElementById('numSlot1').value = '';
+      document.getElementById('fb5').innerHTML = '';
+      renderShapeSlots();
+      renderColorSlots();
+    }
+
+    /* ============================================================
+       7. TAB 6: REFLEKSI DIRI, KESIMPULAN & LAPORAN HASIL PRAKTIK
+    ============================================================ */
+    function appendConclusion(text) {
+      playTone('click');
+      const box = document.getElementById('conclusionText');
+      box.value = (box.value ? box.value.trim() + ' ' : '') + text;
+      updateSummaryPreview();
+    }
+
+    function updateSummaryPreview() {
+      const name = document.getElementById('studentName').value.trim() || '-';
+      const cls = document.getElementById('studentClass').value || 'Belum dipilih';
+      const date = document.getElementById('studentDate').value.trim() || '-';
+      const conclusion = document.getElementById('conclusionText').value.trim() || 'Belum diisi...';
+
+      document.getElementById('sumName').textContent = name;
+      document.getElementById('sumClass').textContent = cls;
+      document.getElementById('sumDate').textContent = date;
+      document.getElementById('sumConclusion').textContent = `"${conclusion}"`;
+
+      let checkedCount = 0;
+      for (let i = 1; i <= 5; i++) {
+        const cb = document.getElementById('ref' + i);
+        if (cb && cb.checked) checkedCount++;
+      }
+      document.getElementById('sumRefCount').textContent = `${checkedCount} dari 5 pernyataan`;
+    }
+
+    function copyReport() {
+      playTone('click');
+      const name = document.getElementById('studentName').value.trim() || 'Murid Kelas V';
+      const cls = document.getElementById('studentClass').value || 'Belum dipilih';
+      const date = document.getElementById('studentDate').value.trim() || '-';
+      const totalStars = Object.values(starsEarned).filter(Boolean).length;
+      const conclusion = document.getElementById('conclusionText').value.trim() || '-';
+      const k1Ans = document.getElementById('k1Reflection').value.trim() || '-';
+      const k3Ans = document.getElementById('k3Reflection').value.trim() || '-';
+
+      let checkedCount = 0;
+      for (let i = 1; i <= 5; i++) {
+        const cb = document.getElementById('ref' + i);
+        if (cb && cb.checked) checkedCount++;
+      }
+
+      const reportText = [
+        '=== LAPORAN PRAKTIK KODING & KECERDASAN ARTIFISIAL (KELAS V) ===',
+        `Nama         : ${name}`,
+        `Kelas        : ${cls}`,
+        `Hari/Tanggal : ${date}`,
+        `Skor Bintang : ${totalStars} / 5 Bintang`,
+        `Status Kegiatan:`,
+        `- Keg. 1 (Urutan Kegiatan)     : ${starsEarned[1] ? 'Selesai' : 'Belum'}`,
+        `- Keg. 2 (Instruksi Robot)     : ${starsEarned[2] ? 'Selesai' : 'Belum'}`,
+        `- Keg. 3 (Kelompok Benda)      : ${starsEarned[3] ? 'Selesai' : 'Belum'}`,
+        `- Keg. 4 (Hardware & Software) : ${starsEarned[4] ? 'Selesai' : 'Belum'}`,
+        `- Keg. 5 (Melanjutkan Pola)    : ${starsEarned[5] ? 'Selesai' : 'Belum'}`,
+        `Jawaban Keg. 1 : ${k1Ans}`,
+        `Jawaban Keg. 3 : ${k3Ans}`,
+        `Refleksi Diri  : ${checkedCount} / 5 pernyataan tercentang`,
+        `Kesimpulan     : ${conclusion}`
+      ].join('\n');
+
+      const fb = document.getElementById('copyFeedback');
+      try {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = reportText;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(tempArea);
+        if (copied) {
+          fb.textContent = '✅ Laporan berhasil disalin ke papan klip (clipboard)!';
+        } else {
+          fb.textContent = '⚠️ Gagal menyalin otomatis, silakan gunakan tombol Cetak Laporan.';
+        }
+      } catch (err) {
+        fb.textContent = '⚠️ Gagal menyalin otomatis, silakan gunakan tombol Cetak Laporan.';
+      }
+      setTimeout(() => { fb.textContent = ''; }, 4000);
+    }
+
+    /* ============================================================
+       8. INTEGRASI PENGIRIMAN DATA KE GOOGLE APPS SCRIPT (SHEETS)
+    ============================================================ */
+    function formatLabel(val) {
+      if (val === 'circle-blue') return 'Lingkaran Biru';
+      if (val === 'triangle-red') return 'Segitiga Merah';
+      if (val === 'red') return 'Merah';
+      if (val === 'blue') return 'Biru';
+      return '(Kosong)';
+    }
+
+    function buildQuestionCatalog() {
+      return [
+        {
+          id: 'K1_URUTAN',
+          kegiatan: 'Kegiatan 1: Menyusun Urutan Kegiatan',
+          pertanyaan: 'Urutkan 5 kegiatan pagi hari (Bangun tidur, Mandi, Memakai seragam, Sarapan pagi, Berangkat ke sekolah) dari urutan 1 sampai 5.',
+          pilihan: '1. Bangun tidur | 2. Mandi | 3. Memakai seragam | 4. Sarapan pagi | 5. Berangkat ke sekolah',
+          kunci: '1: Bangun tidur, 2: Mandi, 3: Memakai seragam, 4: Sarapan pagi, 5: Berangkat ke sekolah'
+        },
+        {
+          id: 'K1_ALASAN',
+          kegiatan: 'Kegiatan 1: Pertanyaan Refleksi',
+          pertanyaan: 'Mengapa kegiatan harus dilakukan secara berurutan?',
+          pilihan: 'Isian Uraian / Ide Jawaban',
+          kunci: 'Teratur / tidak kacau / langkah awal jadi syarat berikutnya'
+        },
+        {
+          id: 'K2_ROBOT',
+          kegiatan: 'Kegiatan 2: Memberi Instruksi kepada Robot',
+          pertanyaan: 'Susun perintah gerak robot dari Mulai (Baris 1, Kolom 1) menuju Sekolah (Baris 4, Kolom 3) pada grid 4x4.',
+          pilihan: 'Atas | Bawah | Kiri | Kanan',
+          kunci: 'Sampai di Baris 4, Kolom 3 (misal: 3x Bawah, 2x Kanan)'
+        },
+        {
+          id: 'K3_BENDA',
+          kegiatan: 'Kegiatan 3: Mengelompokkan Benda',
+          pertanyaan: 'Kelompokkan 6 benda (Buku, Pensil, Apel, Mangga, Penghapus, Pisang) ke kategori Alat Tulis atau Buah-buahan.',
+          pilihan: 'Alat Tulis | Buah-buahan',
+          kunci: 'Alat Tulis: Buku, Pensil, Penghapus | Buah-buahan: Apel, Mangga, Pisang'
+        },
+        {
+          id: 'K3_MANFAAT',
+          kegiatan: 'Kegiatan 3: Pertanyaan Refleksi',
+          pertanyaan: 'Apa manfaat mengelompokkan benda?',
+          pilihan: 'Isian Uraian / Ide Jawaban',
+          kunci: 'Rapi / mudah dicari / membedakan ciri & kegunaan'
+        },
+        {
+          id: 'K4_PERANGKAT',
+          kegiatan: 'Kegiatan 4: Mengenal Hardware dan Software',
+          pertanyaan: 'Kelompokkan 5 perangkat (Monitor, Keyboard, Mouse, Printer, Aplikasi Presentasi / PowerPoint) ke Hardware atau Software.',
+          pilihan: 'Hardware | Software',
+          kunci: 'Hardware: Monitor, Keyboard, Mouse, Printer | Software: Aplikasi Presentasi (PowerPoint)'
+        },
+        {
+          id: 'K5_POLA_A',
+          kegiatan: 'Kegiatan 5A: Pola Bentuk',
+          pertanyaan: 'Lanjutkan 3 slot pola bentuk: Lingkaran Biru - Segitiga Merah - Lingkaran Biru - Segitiga Merah - [?] - [?] - [?].',
+          pilihan: 'Lingkaran Biru | Segitiga Merah',
+          kunci: 'Lingkaran Biru, Segitiga Merah, Lingkaran Biru'
+        },
+        {
+          id: 'K5_POLA_B',
+          kegiatan: 'Kegiatan 5B: Pola Warna',
+          pertanyaan: 'Lanjutkan 2 slot pola warna: Merah - Biru - Merah - Biru - [?] - [?].',
+          pilihan: 'Merah | Biru',
+          kunci: 'Merah, Biru'
+        },
+        {
+          id: 'K5_POLA_C',
+          kegiatan: 'Kegiatan 5C: Pola Angka',
+          pertanyaan: 'Lengkapi 2 bilangan berikutnya pada pola: 2 - 4 - 6 - 8 - [?] - [?].',
+          pilihan: 'Isian Angka (+2)',
+          kunci: '10, 12'
+        },
+        {
+          id: 'REF_KESIMPULAN',
+          kegiatan: 'Refleksi Diri & Kesimpulan',
+          pertanyaan: 'Checklist Refleksi Diri (1-5) dan Kesimpulan hal baru yang dipelajari hari ini.',
+          pilihan: 'Checklist 5 Pernyataan + Uraian Kesimpulan',
+          kunci: 'Terisi lengkap oleh siswa'
+        }
+      ];
+    }
+
+    function evaluateStudentAnswers() {
+      const k1UrutanStr = k1Current.map((it, idx) => `${idx + 1}.${it.label}`).join(' -> ');
+      const k1OrderOk = k1Current.every((item, idx) => item.order === idx + 1);
+      const k1RefText = document.getElementById('k1Reflection').value.trim();
+
+      const k2CmdStr = robotCommands.length > 0 ? robotCommands.join(' -> ') : '(Belum ada perintah)';
+      const k2Reached = (robotPos.r === schoolPos.r && robotPos.c === schoolPos.c);
+
+      const k3Details = k3ItemsData.map(it => `${it.name}: ${k3Placements[it.id] || 'Belum'}`).join(', ');
+      const k3AllPlaced = Object.keys(k3Placements).length === k3ItemsData.length;
+      const k3Ok = k3AllPlaced && k3ItemsData.every(it => k3Placements[it.id] === it.category);
+      const k3RefText = document.getElementById('k3Reflection').value.trim();
+
+      const k4Details = k4ItemsData.map(it => `${it.name}: ${k4Placements[it.id] || 'Belum'}`).join(', ');
+      const k4AllPlaced = Object.keys(k4Placements).length === k4ItemsData.length;
+      const k4Ok = k4AllPlaced && k4ItemsData.every(it => k4Placements[it.id] === it.category);
+
+      const shapeStr = shapeSlots.map(formatLabel).join(' - ');
+      const okA = shapeSlots[0] === 'circle-blue' && shapeSlots[1] === 'triangle-red' && shapeSlots[2] === 'circle-blue';
+
+      const colorStr = colorSlots.map(formatLabel).join(' - ');
+      const okB = colorSlots[0] === 'red' && colorSlots[1] === 'blue';
+
+      const n0Raw = document.getElementById('numSlot0').value.trim();
+      const n1Raw = document.getElementById('numSlot1').value.trim();
+      const n0 = parseInt(n0Raw, 10);
+      const n1 = parseInt(n1Raw, 10);
+      const numStr = `${n0Raw || '?'}, ${n1Raw || '?'}`;
+      const okC = (n0 === 10 && n1 === 12);
+
+      const checkedRefs = [];
+      for (let i = 1; i <= 5; i++) {
+        const cb = document.getElementById('ref' + i);
+        if (cb && cb.checked) checkedRefs.push(`Refleksi ${i}`);
+      }
+      const conclusionText = document.getElementById('conclusionText').value.trim();
+
+      // Hitung jumlah benar & salah dari 8 item objektif/terverifikasi
+      const checks = [
+        { key: 'K1_URUTAN', ok: k1OrderOk, label: 'Urutan Kegiatan', answer: k1UrutanStr },
+        { key: 'K1_ALASAN', ok: k1RefText.length > 0, label: 'Alasan Urutan', answer: k1RefText || '(Kosong)' },
+        { key: 'K2_ROBOT', ok: k2Reached, label: 'Instruksi Robot', answer: `${k2CmdStr} [Posisi akhir: B${robotPos.r + 1},K${robotPos.c + 1}]` },
+        { key: 'K3_BENDA', ok: k3Ok, label: 'Kelompok Benda', answer: k3Details },
+        { key: 'K3_MANFAAT', ok: k3RefText.length > 0, label: 'Manfaat Kelompok', answer: k3RefText || '(Kosong)' },
+        { key: 'K4_PERANGKAT', ok: k4Ok, label: 'Hardware & Software', answer: k4Details },
+        { key: 'K5_POLA_A', ok: okA, label: 'Pola Bentuk', answer: shapeStr },
+        { key: 'K5_POLA_B', ok: okB, label: 'Pola Warna', answer: colorStr },
+        { key: 'K5_POLA_C', ok: okC, label: 'Pola Angka', answer: numStr },
+        { key: 'REF_KESIMPULAN', ok: (checkedRefs.length > 0 || conclusionText.length > 0), label: 'Refleksi & Kesimpulan', answer: `Centang (${checkedRefs.length}/5): ${checkedRefs.join(', ') || '-'} | Kesimpulan: ${conclusionText || '-'}` }
+      ];
+
+      const jumlahBenar = checks.filter(c => c.ok).length;
+      const jumlahSalah = checks.length - jumlahBenar;
+
+      const detailInputan = checks
+        .map(c => `[${c.label}: ${c.answer} -> ${c.ok ? 'Benar/Terisi' : 'Belum Tepat/Kosong'}]`)
+        .join(' ; ');
+
+      return {
+        jumlahBenar,
+        jumlahSalah,
+        detailInputan
+      };
+    }
+
+    async function submitToGoogleSheets() {
+      playTone('click');
+      const fb = document.getElementById('sheetFeedback');
+      const btn = document.getElementById('submitSheetBtn');
+
+      const name = document.getElementById('studentName').value.trim();
+      const cls = document.getElementById('studentClass').value.trim();
+      const date = document.getElementById('studentDate').value.trim();
+
+      if (!name) {
+        playTone('error');
+        fb.className = 'mt-2.5 text-xs sm:text-sm font-bold text-rose-600';
+        fb.textContent = '⚠️ Silakan isi Nama Murid terlebih dahulu di bagian atas halaman!';
+        document.getElementById('studentName').focus();
+        return;
+      }
+
+      if (!cls) {
+        playTone('error');
+        fb.className = 'mt-2.5 text-xs sm:text-sm font-bold text-rose-600';
+        fb.textContent = '⚠️ Silakan pilih Kelas terlebih dahulu di bagian atas halaman!';
+        document.getElementById('studentClass').focus();
+        return;
+      }
+
+      if (!GAS_URL || GAS_URL === "URL_GAS_ANDA_DISINI") {
+        playTone('error');
+        fb.className = 'mt-2.5 text-xs sm:text-sm font-bold text-amber-700';
+        fb.textContent = '⚠️ URL Google Apps Script belum diatur. Ganti nilai konstanta GAS_URL di index.html dengan URL Web App Anda.';
+        return;
+      }
+
+      const evalData = evaluateStudentAnswers();
+      const payload = {
+        timestamp: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
+        tanggalPraktik: date,
+        namaSiswa: name,
+        kelas: cls,
+        jumlahBenar: evalData.jumlahBenar,
+        jumlahSalah: evalData.jumlahSalah,
+        detailInputan: evalData.detailInputan,
+        skorBintang: Object.values(starsEarned).filter(Boolean).length,
+        questions: buildQuestionCatalog()
+      };
+
+      try {
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+        fb.className = 'mt-2.5 text-xs sm:text-sm font-bold text-indigo-700';
+        fb.textContent = '⏳ Sedang mengirim hasil ke Google Sheets...';
+
+        await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        playTone('success');
+        fb.className = 'mt-2.5 text-xs sm:text-sm font-bold text-emerald-700';
+        fb.textContent = `✅ Hasil atas nama ${name} (${cls}) berhasil dikirim ke Google Sheets! (Benar: ${evalData.jumlahBenar}, Salah/Belum Tepat: ${evalData.jumlahSalah})`;
+      } catch (err) {
+        playTone('error');
+        fb.className = 'mt-2.5 text-xs sm:text-sm font-bold text-rose-600';
+        fb.textContent = '❌ Terjadi kesalahan saat mengirim data. Periksa koneksi internet atau URL GAS_URL.';
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    /* ============================================================
+       9. INISIALISASI HALAMAN SAAT PERTAMA DIMUAT
+    ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      setInitialIndonesianDate();
+      renderK1();
+      renderRobotGrid();
+      renderCmdList();
+      renderK3();
+      renderK4();
+      renderShapeSlots();
+      renderColorSlots();
+      updateSummaryPreview();
+    });
+  </script>
+</body>
+</html>
